@@ -1,6 +1,7 @@
 package flights42.aiserver.agui;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -60,15 +61,27 @@ class AgentRun {
 
     private final List<Message> history = new ArrayList<>();
 
+    private final Map<String, ToolCallback> serverTools;
+
     AgentRun(AgUiAgent agent, RunAgentInput input, Consumer<Event> events) {
         this.agent = agent;
         this.input = input;
         this.events = events;
         this.context = new RunContext(events);
+        this.serverTools = new LinkedHashMap<>(agent.tools);
     }
 
     void execute() {
         events.accept(new RunStartedEvent(input.threadId(), input.runId()));
+
+        if (agent.mcpApps != null) {
+            var answer = agent.mcpApps.answerRequestOfApp(input.forwardedProps());
+            if (answer.isPresent()) {
+                events.accept(new RunFinishedEvent(input.threadId(), input.runId(), null, answer.get(), null, null));
+                return; // not a message to the agent: neither the model nor the history is involved
+            }
+            agent.mcpApps.tools().forEach(tool -> serverTools.put(tool.getToolDefinition().name(), tool));
+        }
 
         if (agent.sharedTravelPlan) {
             context.setPlan(TravelPlan.fromState(input.state()));
@@ -225,7 +238,7 @@ class AgentRun {
     }
 
     private List<ToolCallback> allTools() {
-        var tools = new ArrayList<>(agent.tools.values());
+        var tools = new ArrayList<>(serverTools.values());
         input.tools().stream().map(ClientTool::of).forEach(tools::add);
         return tools;
     }
@@ -250,7 +263,7 @@ class AgentRun {
     }
 
     private String runTool(ToolCall call, @Nullable Object resumeData) {
-        var tool = agent.tools.get(call.name());
+        var tool = serverTools.get(call.name());
         if (tool == null) {
             return "Error: there is no tool called " + call.name();
         }
@@ -275,7 +288,7 @@ class AgentRun {
     }
 
     private boolean isReturnDirect(ToolCall call) {
-        var tool = agent.tools.get(call.name());
+        var tool = serverTools.get(call.name());
         return tool != null && tool.getToolMetadata().returnDirect();
     }
 }

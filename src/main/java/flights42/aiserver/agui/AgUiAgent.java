@@ -8,6 +8,7 @@ import java.util.concurrent.Flow;
 import com.agui.community.core.agent.Agent;
 import com.agui.community.core.agent.RunAgentInput;
 import com.agui.community.core.event.Event;
+import flights42.aiserver.mcp.McpApps;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.adapter.JdkFlowAdapter;
@@ -40,6 +41,8 @@ public class AgUiAgent implements Agent {
 
     boolean sharedTravelPlan;
 
+    @Nullable McpApps mcpApps;
+
     public AgUiAgent(ChatClient chatClient) {
         this.chatClient = chatClient;
     }
@@ -66,6 +69,12 @@ public class AgUiAgent implements Agent {
     /** The travel plan is AG-UI state shared between client and agent. */
     public AgUiAgent withSharedTravelPlan() {
         sharedTravelPlan = true;
+        return this;
+    }
+
+    /** Adds the tools of an MCP server that show their own user interface. */
+    public AgUiAgent withMcpApps(McpApps mcpApps) {
+        this.mcpApps = mcpApps;
         return this;
     }
 
