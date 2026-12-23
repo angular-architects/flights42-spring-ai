@@ -8,7 +8,7 @@
 		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.flights42</groupId>
+	<groupId>flights42</groupId>
 	<artifactId>ai-server</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>ai-server</name>
