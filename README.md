@@ -37,8 +37,21 @@ The evals call the real model and use the same API key:
 
 Without `-Pevals`, only the unit tests run. They need no API key.
 
+## A2UI support
+
+The AG-UI library (`ag-ui-spring-webmvc-server`) provides the endpoint and the
+events, but no A2UI support. The `a2ui` package therefore contains a small
+implementation of our own, based on A2UI 1.0:
+
+- Only `createSurface` is supported: the server always sends a complete surface
+  and never updates an existing one.
+- A2UI Express and macros are not supported. The model writes the regular A2UI
+  JSON, as described in `src/main/resources/prompts/a2ui-instructions.md`.
+- For the dashboard, the model only provides a compact spec. The
+  `DashboardCompiler` turns it into A2UI.
+
 ## Differences to the Mastra version
 
 - For simplicity, the dashboard does not cache specs.
-- The guardrail against prompt injection blocks the whole message instead of
-  rewriting it.
+- The model writes regular A2UI JSON. The Mastra version uses the more compact
+  A2UI Express.
