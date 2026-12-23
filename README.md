@@ -27,6 +27,10 @@ environment variable `OPENAI_API_KEY`.
 The server listens on <http://localhost:3001> and can be used with the frontend
 as a replacement for the Mastra server.
 
+The server restarts on its own when the compiled classes or resources change
+(Spring Boot DevTools). IDEs usually compile on save; otherwise, run
+`./mvnw compile` in a second terminal. A restart clears the conversations.
+
 ## MCP Apps
 
 By default, the `ticketingAgent` gets hotels from the `hotelAgent`. With the
